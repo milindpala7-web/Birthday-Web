@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Minu Rani — Birthday Surprise Creator</title>
+<style>
+:root{--pink:#ff6f9f;--deep:#7c244b;--cream:#fff7f9;--ink:#422638}
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:linear-gradient(135deg,#fff2f6,#ffe1eb);color:var(--ink)}
+.wrap{max-width:900px;margin:auto;padding:22px}.hero{text-align:center;padding:35px 16px;background:linear-gradient(145deg,#3b152b,#8b3159);color:#fff;border-radius:24px;box-shadow:0 12px 35px #7c244b30}
+.hero h1{font-size:clamp(2rem,7vw,4rem);margin:8px 0}.hero p{letter-spacing:2px}.panel{background:#fff;border:1px solid #f5cad9;border-radius:18px;padding:20px;margin:18px 0;box-shadow:0 8px 25px #7c244b10}
+h2{color:var(--deep);margin-top:0}label{display:block;font-weight:bold;margin:14px 0 6px}input,textarea,button{font:inherit}input[type=text],input[type=password],textarea{width:100%;padding:12px;border:1px solid #e7b7ca;border-radius:10px;background:#fffafd;color:var(--ink)}textarea{min-height:90px;resize:vertical}
+button{border:0;border-radius:999px;padding:12px 18px;background:var(--pink);color:white;font-weight:bold;cursor:pointer;margin:8px 6px 0 0}button.secondary{background:#7c244b}button.light{background:#fbe2eb;color:#7c244b}
+small,.note{color:#81596d;line-height:1.5}.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px}.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}.wish{padding:12px;border-radius:12px;background:#fff2f6;margin:8px 0}.hidden{display:none}.center{text-align:center}.lock{max-width:430px;margin:45px auto;text-align:center}.footer{text-align:center;padding:22px;color:#81596d}.pill{display:inline-block;background:#ffe2ec;color:#8a3158;padding:6px 12px;border-radius:99px;font:13px Arial}
+</style></head>
+<body><main class="wrap">
+<header class="hero"><div class="pill">A little surprise made with care</div><h1>Happy Birthday<br>Minu Rani ❤️</h1><p>17 · 12 · 2026</p><div>From Milu</div></header>
+
+<section id="creator">
+<div class="panel"><h2>Make your birthday page</h2>
+<p class="note">Add photos, a voice message and wishes below. When you're ready, press <b>Export birthday page</b>. It creates one HTML file with your media embedded.</p>
+<label>Birthday password (default: 17122026)</label><input id="pass" type="text" value="17122026">
+<label>Opening message</label><textarea id="intro">Some people make ordinary days feel special. Today is all about celebrating you. Happy Birthday, Minu Rani! ❤️</textarea>
+<label>Add photos (you can select 50+)</label><input id="photoFiles" type="file" accept="image/*" multiple><div id="photoPreview" class="photos"></div>
+<label>Upload a recorded voice message (optional)</label><input id="audioFile" type="file" accept="audio/*">
+<div class="note">Or record your message here. Allow microphone access when your browser asks.</div>
+<button id="record">Start recording</button><button id="stop" class="light" disabled>Stop recording</button><span id="recStatus" class="note">Not recording</span>
+<audio id="audioPreview" controls class="hidden" style="display:block;width:100%;margin-top:10px"></audio>
+<label>Birthday wishes (one per line)</label><textarea id="wishes">May your smile always shine.
+May your dreams come true.
+May every new day bring you happiness.
+Stay healthy, confident and surrounded by kindness.
+You deserve so many beautiful things. ❤️</textarea>
+<label>Closing message</label><textarea id="closing">Happy Birthday, Minu Rani! Keep smiling and keep shining. — Milu ❤️</textarea>
+<button class="secondary" id="export">Export birthday page</button>
+<p id="status" class="note"></p>
+</div>
+<div class="panel"><h2>How to share it as a link</h2><ol><li>Export the birthday page HTML file.</li><li>Upload that file to a static hosting service such as Netlify Drop or GitHub Pages.</li><li>Copy the public URL and send it to Minu Rani. She enters the birthday password to open it.</li></ol><p class="note"><b>Privacy note:</b> this is a fun birthday lock, not strong security. Anyone who has the page file can inspect it. The photos and audio are embedded in the exported file, so keep that file private and share only with the intended person.</p></div>
+</section>
+
+<section id="recipient" class="hidden">
+<div class="lock panel"><div class="pill">A surprise is waiting for you</div><h2>For Minu Rani ❤️</h2><p>Enter your birthday to unlock your surprise.</p><input id="unlock" type="password" inputmode="numeric" placeholder="DDMMYYYY"><button id="unlockBtn">Open my surprise ❤️</button><p id="err" class="note"></p></div>
+<div id="surprise" class="hidden">
+<div class="panel center"><h2>Happy Birthday, Minu Rani! 🎂</h2><p id="introOut"></p></div>
+<div id="gallery" class="photos"></div>
+<div class="panel"><h2>A voice message for you 🎙️</h2><audio id="voiceOut" controls style="width:100%"></audio><p id="noVoice" class="note"></p></div>
+<div class="panel"><h2>Little wishes for your special day 💌</h2><div id="wishesOut"></div></div>
+<div class="panel center"><h2 id="closingOut"></h2><p>With best wishes, Milu ❤️</p></div>
+</div></section>
+<footer class="footer">Made with care · Minu Rani Birthday Surprise</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);let photoData=[],audioData="",recorder,chunks=[];
+$("photoFiles").addEventListener("change",async e=>{photoData=[];$("photoPreview").innerHTML="";for(const f of e.target.files){if(!f.type.startsWith("image/"))continue;const data=await readFile(f);photoData.push({name:f.name,data});const im=document.createElement("img");im.src=data;$("photoPreview").appendChild(im)}$("status").textContent=photoData.length+" photo(s) added."});
+function readFile(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}
+$("audioFile").addEventListener("change",async e=>{if(e.target.files[0]){audioData=await readFile(e.target.files[0]);$("audioPreview").src=audioData;$("audioPreview").classList.remove("hidden")}});
+$("record").onclick=async()=>{try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});recorder=new MediaRecorder(stream);chunks=[];recorder.ondataavailable=e=>chunks.push(e.data);recorder.onstop=async()=>{const blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});audioData=await readFile(blob);$("audioPreview").src=audioData;$("audioPreview").classList.remove("hidden");stream.getTracks().forEach(t=>t.stop());$("recStatus").textContent="Recording saved in this page."};recorder.start();$("record").disabled=true;$("stop").disabled=false;$("recStatus").textContent="Recording…";}catch(e){$("recStatus").textContent="Microphone unavailable. Upload an audio file instead."}};
+$("stop").onclick=()=>{if(recorder&&recorder.state!=="inactive"){recorder.stop();$("record").disabled=false;$("stop").disabled=true}};
+$("export").onclick=async()=>{if(!$("pass").value.trim()){alert("Please set a birthday password.");return}const audioFile=$("audioFile").files[0];if(audioFile&&!audioData)audioData=await readFile(audioFile);
+const payload={password:$("pass").value,intro:$("intro").value,photos:photoData,audio:audioData,wishes:$("wishes").value,closing:$("closing").value};
+const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+const page=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>For Minu Rani ❤️</title><style>${document.querySelector("style").textContent}</style></head><body><main class="wrap"><header class="hero"><div class="pill">A little surprise made with care</div><h1>Happy Birthday<br>Minu Rani ❤️</h1><p>17 · 12 · 2026</p><div>From Milu</div></header><section id="recipient"><div class="lock panel"><div class="pill">A surprise is waiting for you</div><h2>For Minu Rani ❤️</h2><p>Enter your birthday to unlock your surprise.</p><input id="unlock" type="password" inputmode="numeric" placeholder="DDMMYYYY"><button id="unlockBtn">Open my surprise ❤️</button><p id="err" class="note"></p></div><div id="surprise" class="hidden"><div class="panel center"><h2>Happy Birthday, Minu Rani! 🎂</h2><p id="introOut"></p></div><div id="gallery" class="photos"></div><div class="panel"><h2>A voice message for you 🎙️</h2><audio id="voiceOut" controls style="width:100%"></audio><p id="noVoice" class="note"></p></div><div class="panel"><h2>Little wishes for your special day 💌</h2><div id="wishesOut"></div></div><div class="panel center"><h2 id="closingOut"></h2><p>With best wishes, Milu ❤️</p></div></div></section><footer class="footer">Made with care · Minu Rani Birthday Surprise</footer></main><script>const data=JSON.parse(decodeURIComponent(escape(atob("${encoded}"))));const $=id=>document.getElementById(id);$("unlockBtn").onclick=()=>{if($("unlock").value===data.password){$("recipient").querySelector(".lock").classList.add("hidden");$("surprise").classList.remove("hidden");$("introOut").textContent=data.intro;$("closingOut").textContent=data.closing;data.photos.forEach(p=>{const im=document.createElement("img");im.src=p.data;im.alt="Birthday memory";$("gallery").appendChild(im)});data.wishes.split(/\\r?\\n/).filter(Boolean).forEach(w=>{const d=document.createElement("div");d.className="wish";d.textContent=w;$("wishesOut").appendChild(d)});if(data.audio){$("voiceOut").src=data.audio}else{$("voiceOut").classList.add("hidden");$("noVoice").textContent="A voice message wasn't added this time."}}else{$("err").textContent="That password doesn't match. Try again."}};</script></body></html>`;
+const blob=new Blob([page],{type:"text/html"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="Minu_Rani_Birthday_Surprise.html";a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);$("status").textContent="Your personalized birthday page has been exported. Upload the HTML file to a static host to get a shareable link.";};
+</script></body></html>
